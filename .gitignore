@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.conflict-*
+*.bak
+.DS_Store
+manifest.local.json

@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{BASH}\" -c 'AGENT_MEMORY_DIR=\"{REPO}\" \"{SKILL}/scripts/sync.sh\" pull'",
+            "timeout": 45
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{BASH}\" -c 'AGENT_MEMORY_DIR=\"{REPO}\" \"{PY}\" \"{SKILL}/scripts/session-context.py\"'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{BASH}\" -c 'AGENT_MEMORY_DIR=\"{REPO}\" \"{SKILL}/scripts/sync.sh\" push'",
+            "timeout": 45
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{BASH}\" -c 'AGENT_MEMORY_DIR=\"{REPO}\" \"{SKILL}/scripts/sync.sh\" push'",
+            "timeout": 45
+          }
+        ]
+      }
+    ]
+  }
+}
