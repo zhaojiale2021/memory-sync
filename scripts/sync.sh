@@ -71,6 +71,21 @@ ensure_branch() {
     || die "无法切回 $BRANCH(工作区可能有未提交改动),请手动处理后重试"
 }
 
+# 自动跟踪公开 memory-sync 仓库最新版本:若 skills/memory-sync 是 submodule,
+# 在 pull/push 开始时更新到远端默认分支最新提交。失败不阻断同步(离线或公开仓库
+# 不可用时保留当前版本,并尽量对齐 superproject 记录的指针,避免后续 git add 回退)。
+update_skill_submodule() {
+  git -C "$REPO_DIR" ls-files --stage -- skills/memory-sync 2>/dev/null \
+    | grep -q '^160000 ' || return 0
+  local out
+  if out="$(git -C "$REPO_DIR" submodule update --remote -- skills/memory-sync 2>&1)"; then
+    log "已更新 skills/memory-sync submodule 到公开仓库最新"
+  else
+    log "更新 skills/memory-sync submodule 失败(保留当前版本):$out"
+    git -C "$REPO_DIR" submodule update --init -- skills/memory-sync >/dev/null 2>&1 || true
+  fi
+}
+
 # 未登记的 claude 工程目录补进 manifest(见 scripts/autoregister.py):claude 按 cwd
 # 建工程目录,manifest 只枚举已知 slug —— 子目录工程里起的会话记忆会静默不同步。
 # 幂等;失败不阻断同步(下次再补)。
@@ -188,6 +203,7 @@ cmd_status() {
 cmd_push() {
   cd "$REPO_DIR" || die "无法进入 $REPO_DIR"
   ensure_branch
+  update_skill_submodule
   autoregister
   build_known_paths
   # 1. 预合并远端(避免 push 被拒);无网络时 fetch 失败直接跳过
@@ -239,6 +255,7 @@ cmd_push() {
 cmd_pull() {
   cd "$REPO_DIR" || die "无法进入 $REPO_DIR"
   ensure_branch
+  update_skill_submodule
   autoregister
   build_known_paths
   # 1. flush:先提交仓库内副本的未提交改动(即本地 ~/.claude 里上次未 push 的新记忆/skill)

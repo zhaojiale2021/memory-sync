@@ -14,6 +14,7 @@ Claude Code 的持久记忆自动同步到 Git 仓库,每个工作区独立目�
 - 仓库路径(按机器不同,下文用 `<仓库根>` 代指):通过环境变量 `AGENT_MEMORY_DIR` 指定;未指定时脚本会从 skill 所在目录向上查找包含 `manifest.json` 的目录
 - 多机器:任何机器 push 后,其他机器下次会话开始自动 pull 回填
 - 同步范围:`memory/` + `skills/manifest.txt` 清单里的 skill(如果存在)
+- 自动更新:若以 submodule 挂在记忆仓库 `skills/memory-sync`,`sync.sh pull/push` 会先执行 `git submodule update --remote` 跟踪本 skill 仓库默认分支最新提交(失败时保留当前版本)
 - 本 skill 的脚本目录:`<skill-dir>/scripts/`(下文命令中的 `<skill-dir>` 指本 skill 根目录;如果记忆仓库里保留了 `scripts/` 入口包装脚本,也可以直接使用 `<仓库根>/scripts/`)
 
 ## 何时主动使用本 skill

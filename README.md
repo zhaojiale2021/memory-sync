@@ -57,6 +57,9 @@ bash <memory-repo>/skills/memory-sync/scripts/sync.sh pull
 ```
 
 脚本会自动从 `skills/memory-sync/scripts/` 向上找到含 `manifest.json` 的记忆仓库根目录。
+submodule 模式下,`sync.sh pull/push` 每次同步前会执行
+`git submodule update --remote -- skills/memory-sync`,自动跟踪本仓库默认分支最新提交
+(离线或失败时保留当前版本并记录日志)。
 
 ### 方式 B:独立安装到 `~/.claude/skills/`
 
