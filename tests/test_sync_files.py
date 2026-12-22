@@ -194,6 +194,20 @@ def test_dry_run_changes_nothing():
         assert not os.path.exists(os.path.join(dst, "a.md"))
 
 
+def test_git_file_and_pycache_are_ignored():
+    """submodule 布局下 skills/<name>/.git 是文件(gitdir 指针),还可能有 __pycache__;
+    两者都不得被同步,否则 ~/.claude/skills 里会出现坏 .git 与 .pyc。"""
+    with two_dirs() as (src, dst):
+        write(src, "SKILL.md", "x")
+        write(src, ".git", "gitdir: ../../.git/modules/memory-sync")
+        write(src, "scripts/__pycache__/a.cpython-314.pyc", "bin")
+        counts = run(src, dst, {})
+        assert os.path.exists(os.path.join(dst, "SKILL.md"))
+        assert not os.path.exists(os.path.join(dst, ".git"))
+        assert not os.path.exists(os.path.join(dst, "scripts", "__pycache__"))
+        assert counts["push"] == 1, counts
+
+
 def test_multi_slug_state_keys_are_isolated():
     """同一 name 的多个 slug 共用仓库目录:各自状态键必须独立,
     否则后一个 slug 会把前一个 slug 独有的文件判成「仓库侧已删」而删掉。"""

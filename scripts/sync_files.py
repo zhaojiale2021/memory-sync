@@ -64,8 +64,12 @@ def walk(root, exclude_marker):
     if not os.path.isdir(root):
         return out
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d != ".git"]
+        # .git 可能是目录(普通仓库)或文件(submodule 的 gitdir 指针),两者都不是同步内容;
+        # __pycache__/*.pyc 是运行时产物,也不该复制到 ~/.claude/skills 或进状态文件
+        dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__")]
         for fn in filenames:
+            if fn == ".git":
+                continue
             if exclude_marker and exclude_marker in fn:
                 continue
             ap = os.path.join(dirpath, fn)
