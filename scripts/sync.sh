@@ -157,7 +157,7 @@ read_workspaces() {
 # manifest 不存在时警告并跳过 skills 同步,不阻断记忆同步(兼容旧仓库)
 read_skills() {
   [ -f "$SKILLS_MANIFEST" ] || { log "skills manifest 不存在,跳过 skills 同步: $SKILLS_MANIFEST"; return 0; }
-  grep -vE '^\s*(#|$)' "$SKILLS_MANIFEST"
+  grep -vE '^\s*(#|$)' "$SKILLS_MANIFEST" | tr -d '\r'
 }
 
 # 生成/更新各工作区 AGENTS.md 记忆块(跨厂商桥接;失败不阻断同步)
